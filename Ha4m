@@ -1,0 +1,623 @@
+--// HAMZA RECHAT | PART 1: Setup, Theme & Right-Top Banner
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+local OWNER_USERNAME = "Hamzasaifi123321"
+local isOwner = (LocalPlayer.Name == OWNER_USERNAME)
+
+local HR = HR or {}
+HR.LocalPlayer = LocalPlayer
+HR.IsOwner = isOwner
+HR.CurrentTitle = isOwner and "Architect⛓️🖥️" or "Member"
+HR.Theme = {
+	Primary = Color3.fromRGB(220, 38, 38),
+	Bg = Color3.fromRGB(14, 10, 14),
+	Sidebar = Color3.fromRGB(24, 14, 18),
+	Text = Color3.fromRGB(255, 240, 242),
+	Stroke = Color3.fromRGB(155, 24, 38)
+}
+
+local guiParent = (gethui and gethui()) or game:GetService("CoreGui")
+if guiParent:FindFirstChild("HamzaRechatUI") then
+	guiParent.HamzaRechatUI:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "HamzaRechatUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = guiParent
+
+local function AddCorner(obj, radius)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius or 8)
+	c.Parent = obj
+	return c
+end
+
+local function AddStroke(obj, color, thickness)
+	local s = Instance.new("UIStroke")
+	s.Color = color or HR.Theme.Stroke
+	s.Thickness = thickness or 1.2
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = obj
+	return s
+end
+
+HR.ScreenGui = ScreenGui
+HR.AddCorner = AddCorner
+HR.AddStroke = AddStroke
+
+local LoadFrame = Instance.new("Frame")
+LoadFrame.Size = UDim2.new(1, 0, 1, 0)
+LoadFrame.BackgroundColor3 = Color3.fromRGB(9, 3, 5)
+LoadFrame.BorderSizePixel = 0
+LoadFrame.ZIndex = 50
+LoadFrame.Parent = ScreenGui
+HR.LoadFrame = LoadFrame
+
+local BgGradient = Instance.new("UIGradient")
+BgGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 4, 8)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(7, 2, 4)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(45, 6, 12))
+})
+BgGradient.Rotation = 35
+BgGradient.Parent = LoadFrame
+
+-- Right-Side Top Banner (SYSTEM ONLINE -> Big HAMZA -> RECHAT)
+local RightTopBanner = Instance.new("Frame")
+RightTopBanner.AnchorPoint = Vector2.new(1, 0)
+RightTopBanner.Size = UDim2.new(0, 310, 0, 86)
+RightTopBanner.Position = UDim2.new(0.98, 0, 0.04, 0)
+RightTopBanner.BackgroundColor3 = Color3.fromRGB(18, 5, 9)
+RightTopBanner.BackgroundTransparency = 0.25
+RightTopBanner.BorderSizePixel = 0
+RightTopBanner.ZIndex = 65
+RightTopBanner.Parent = LoadFrame
+AddCorner(RightTopBanner, 10)
+local bannerStroke = AddStroke(RightTopBanner, Color3.fromRGB(255, 45, 65), 1.3)
+bannerStroke.Transparency = 0.2
+
+local function MakeBannerLabel(text, y, h, size, font, color)
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -14, 0, h)
+	lbl.Position = UDim2.new(0, 7, 0, y)
+	lbl.BackgroundTransparency = 1
+	lbl.Text = text
+	lbl.TextColor3 = color
+	lbl.Font = font
+	lbl.TextSize = size
+	lbl.TextXAlignment = Enum.TextXAlignment.Right
+	lbl.ZIndex = 66
+	lbl.Parent = RightTopBanner
+	return lbl
+end
+
+MakeBannerLabel("SYSTEM ONLINE - [WELCOME TO RECHAT]", 5, 18, 11, Enum.Font.GothamBold, Color3.fromRGB(255, 85, 105))
+MakeBannerLabel("HAMZA", 23, 34, 30, Enum.Font.GothamBlack, Color3.fromRGB(255, 240, 242))
+MakeBannerLabel("RECHAT", 58, 20, 15, Enum.Font.GothamBold, Color3.fromRGB(255, 65, 85))
+--// HAMZA RECHAT | PART 2: Small Floating Circles & Side Equalizer Bars
+local floatCircles = {}
+local circleSpecs = {
+	{size = 110, x = 0.22, y = 0.25, speed = 0.70, ampX = 16, ampY = 12},
+	{size = 135, x = 0.78, y = 0.72, speed = 0.55, ampX = 18, ampY = 14},
+	{size = 85,  x = 0.76, y = 0.24, speed = 0.85, ampX = 14, ampY = 10},
+	{size = 105, x = 0.26, y = 0.76, speed = 0.62, ampX = 15, ampY = 12},
+	{size = 75,  x = 0.50, y = 0.16, speed = 0.95, ampX = 12, ampY = 9},
+}
+
+for _, spec in ipairs(circleSpecs) do
+	local orb = Instance.new("Frame")
+	orb.AnchorPoint = Vector2.new(0.5, 0.5)
+	orb.Size = UDim2.new(0, spec.size, 0, spec.size)
+	orb.Position = UDim2.new(spec.x, 0, spec.y, 0)
+	orb.BackgroundColor3 = Color3.fromRGB(170, 16, 30)
+	orb.BackgroundTransparency = 0.78
+	orb.BorderSizePixel = 0
+	orb.ZIndex = 51
+	orb.Parent = HR.LoadFrame
+	HR.AddCorner(orb, spec.size / 2)
+	local st = HR.AddStroke(orb, Color3.fromRGB(255, 65, 85), 1.2)
+	st.Transparency = 0.45
+
+	table.insert(floatCircles, {
+		frame = orb, baseX = spec.x, baseY = spec.y,
+		speed = spec.speed, ampX = spec.ampX, ampY = spec.ampY,
+		phase = math.random() * math.pi * 2
+	})
+end
+
+local eqBars = {}
+local function BuildEqualizerSide(side)
+	local holder = Instance.new("Frame")
+	holder.Size = UDim2.new(0, 72, 0.58, 0)
+	holder.AnchorPoint = Vector2.new(side == "L" and 0 or 1, 0.5)
+	holder.Position = UDim2.new(side == "L" and 0.02 or 0.98, 0, 0.5, 0)
+	holder.BackgroundTransparency = 1
+	holder.ZIndex = 54
+	holder.Parent = HR.LoadFrame
+
+	local count = 9
+	for i = 1, count do
+		local bar = Instance.new("Frame")
+		bar.AnchorPoint = Vector2.new(0.5, 0.5)
+		bar.Position = UDim2.new((i - 0.5) / count, 0, 0.5, 0)
+		bar.Size = UDim2.new(0, 5, 0.15, 0)
+		bar.BackgroundColor3 = Color3.fromRGB(255, 42, 62)
+		bar.BackgroundTransparency = 0.15
+		bar.BorderSizePixel = 0
+		bar.ZIndex = 54
+		bar.Parent = holder
+		HR.AddCorner(bar, 3)
+
+		table.insert(eqBars, {
+			frame = bar,
+			phase = i * 0.55 + (side == "R" and 1.1 or 0),
+			speed = 4.2 + (i % 3) * 1.1
+		})
+	end
+end
+BuildEqualizerSide("L")
+BuildEqualizerSide("R")
+
+HR.FloatCircles = floatCircles
+HR.EqBars = eqBars
+--// HAMZA RECHAT | PART 3: 8-Second Black Magic Chakra & Loading Bar
+local CHAKRA_SIZE = 210
+local ChakraRoot = Instance.new("Frame")
+ChakraRoot.AnchorPoint = Vector2.new(0.5, 0.5)
+ChakraRoot.Size = UDim2.new(0, CHAKRA_SIZE, 0, CHAKRA_SIZE)
+ChakraRoot.Position = UDim2.new(0.5, 0, 0.45, 0)
+ChakraRoot.BackgroundTransparency = 1
+ChakraRoot.ZIndex = 56
+ChakraRoot.Parent = HR.LoadFrame
+
+local function MakeChakraRing(diameter, thickness, color)
+	local ring = Instance.new("Frame")
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.Size = UDim2.new(0, diameter, 0, diameter)
+	ring.Position = UDim2.new(0.5, 0, 0.5, 0)
+	ring.BackgroundColor3 = Color3.fromRGB(16, 3, 6)
+	ring.BackgroundTransparency = 1
+	ring.Visible = false
+	ring.BorderSizePixel = 0
+	ring.ZIndex = 57
+	ring.Parent = ChakraRoot
+	HR.AddCorner(ring, diameter / 2)
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = color
+	stroke.Thickness = thickness
+	stroke.Transparency = 0.08
+	stroke.Parent = ring
+	return ring
+end
+
+local function MakeStarLines(points, radiusRatio, thickness, color, rotOffset)
+	local holder = Instance.new("Frame")
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Size = UDim2.new(1, 0, 1, 0)
+	holder.Position = UDim2.new(0.5, 0, 0.5, 0)
+	holder.BackgroundTransparency = 1
+	holder.Rotation = rotOffset or 0
+	holder.Visible = false
+	holder.ZIndex = 58
+	holder.Parent = ChakraRoot
+
+	local r = (CHAKRA_SIZE * 0.5) * radiusRatio
+	local verts = {}
+	for i = 0, points - 1 do
+		local a = (i / points) * math.pi * 2 - math.pi / 2
+		table.insert(verts, Vector2.new(0.5 + math.cos(a) * r / CHAKRA_SIZE, 0.5 + math.sin(a) * r / CHAKRA_SIZE))
+	end
+
+	local step = (points == 6) and 2 or 1
+	for i = 1, points do
+		local p1 = verts[i]
+		local p2 = verts[((i - 1 + step) % points) + 1]
+		local d = p2 - p1
+		local mid = (p1 + p2) * 0.5
+		local seg = Instance.new("Frame")
+		seg.AnchorPoint = Vector2.new(0.5, 0.5)
+		seg.Size = UDim2.new(math.abs(d.X), 0, 0, thickness)
+		seg.Position = UDim2.new(mid.X, 0, mid.Y, 0)
+		seg.Rotation = math.deg(math.atan2(d.Y * CHAKRA_SIZE, d.X * CHAKRA_SIZE))
+		seg.BackgroundColor3 = color
+		seg.BorderSizePixel = 0
+		seg.ZIndex = 58
+		seg.Parent = holder
+	end
+	return holder
+end
+
+local function MakeTicks(count, radiusRatio, lenPx, thickness, color)
+	local holder = Instance.new("Frame")
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Size = UDim2.new(1, 0, 1, 0)
+	holder.Position = UDim2.new(0.5, 0, 0.5, 0)
+	holder.BackgroundTransparency = 1
+	holder.Visible = false
+	holder.ZIndex = 59
+	holder.Parent = ChakraRoot
+
+	for i = 0, count - 1 do
+		local a = (i / count) * math.pi * 2
+		local r = (CHAKRA_SIZE * 0.5) * radiusRatio
+		local tick = Instance.new("Frame")
+		tick.AnchorPoint = Vector2.new(0.5, 0.5)
+		tick.Size = UDim2.new(0, lenPx, 0, thickness)
+		tick.Position = UDim2.new(0.5 + (math.cos(a) * r) / CHAKRA_SIZE, 0, 0.5 + (math.sin(a) * r) / CHAKRA_SIZE, 0)
+		tick.Rotation = math.deg(a)
+		tick.BackgroundColor3 = color
+		tick.BorderSizePixel = 0
+		tick.ZIndex = 59
+		tick.Parent = holder
+	end
+	return holder
+end
+
+local cRing1 = MakeChakraRing(204, 2.5, Color3.fromRGB(255, 42, 62))
+local cRing2 = MakeChakraRing(164, 2.0, Color3.fromRGB(220, 24, 44))
+local cRing3 = MakeChakraRing(116, 2.0, Color3.fromRGB(255, 78, 95))
+local cRing4 = MakeChakraRing(56,  2.0, Color3.fromRGB(255, 110, 125))
+local cHex   = MakeStarLines(6, 0.76, 2, Color3.fromRGB(255, 50, 70), 0)
+local cSq    = MakeStarLines(4, 0.54, 1.8, Color3.fromRGB(255, 95, 110), 45)
+local cTicks = MakeTicks(16, 0.92, 12, 2, Color3.fromRGB(255, 65, 85))
+
+local LoadTitle = Instance.new("TextLabel")
+LoadTitle.AnchorPoint = Vector2.new(0.5, 0.5)
+LoadTitle.Size = UDim2.new(0.8, 0, 0, 28)
+LoadTitle.Position = UDim2.new(0.5, 0, 0.72, 0)
+LoadTitle.BackgroundTransparency = 1
+LoadTitle.Text = "HAMZA RECHAT"
+LoadTitle.TextColor3 = Color3.fromRGB(255, 72, 92)
+LoadTitle.Font = Enum.Font.GothamBlack
+LoadTitle.TextSize = 21
+LoadTitle.ZIndex = 62
+LoadTitle.Parent = HR.LoadFrame
+
+local LoadStatus = Instance.new("TextLabel")
+LoadStatus.AnchorPoint = Vector2.new(0.5, 0.5)
+LoadStatus.Size = UDim2.new(0.8, 0, 0, 18)
+LoadStatus.Position = UDim2.new(0.5, 0, 0.77, 0)
+LoadStatus.BackgroundTransparency = 1
+LoadStatus.Text = "Initializing..."
+LoadStatus.TextColor3 = Color3.fromRGB(230, 180, 188)
+LoadStatus.Font = Enum.Font.GothamMedium
+LoadStatus.TextSize = 12
+LoadStatus.ZIndex = 62
+LoadStatus.Parent = HR.LoadFrame
+
+local BarBg = Instance.new("Frame")
+BarBg.AnchorPoint = Vector2.new(0.5, 0.5)
+BarBg.Size = UDim2.new(0.42, 0, 0, 8)
+BarBg.Position = UDim2.new(0.5, 0, 0.82, 0)
+BarBg.BackgroundColor3 = Color3.fromRGB(48, 10, 18)
+BarBg.BorderSizePixel = 0
+BarBg.ZIndex = 62
+BarBg.Parent = HR.LoadFrame
+HR.AddCorner(BarBg, 4)
+HR.AddStroke(BarBg, Color3.fromRGB(160, 25, 40), 1)
+
+local BarFill = Instance.new("Frame")
+BarFill.Size = UDim2.new(0, 0, 1, 0)
+BarFill.BackgroundColor3 = Color3.fromRGB(255, 42, 62)
+BarFill.BorderSizePixel = 0
+BarFill.ZIndex = 63
+BarFill.Parent = BarBg
+HR.AddCorner(BarFill, 4)
+
+local loadingActive = true
+task.spawn(function()
+	local t0 = os.clock()
+	while loadingActive do
+		local e = os.clock() - t0
+		for _, item in ipairs(HR.FloatCircles) do
+			item.frame.Position = UDim2.new(
+				item.baseX, math.cos(e * item.speed + item.phase) * item.ampX,
+				item.baseY, math.sin(e * item.speed * 0.85 + item.phase) * item.ampY
+			)
+		end
+		for _, b in ipairs(HR.EqBars) do
+			local h = 0.16 + math.abs(math.sin(e * b.speed + b.phase)) * 0.82
+			b.frame.Size = UDim2.new(0, 5, h, 0)
+		end
+		cRing1.Rotation, cRing2.Rotation = e * 16, -e * 24
+		cHex.Rotation, cSq.Rotation, cTicks.Rotation = e * 28, 45 - e * 35, -e * 20
+		RunService.RenderStepped:Wait()
+	end
+end)
+
+task.spawn(function()
+	LoadStatus.Text = "Drawing outer circle..."
+	TweenService:Create(BarFill, TweenInfo.new(2.2, Enum.EasingStyle.Linear), {Size = UDim2.new(0.25, 0, 1, 0)}):Play()
+	cRing1.Visible = true; task.wait(1.1); cTicks.Visible = true; task.wait(1.1)
+
+	LoadStatus.Text = "Drawing inner circle & hexagram..."
+	TweenService:Create(BarFill, TweenInfo.new(2.3, Enum.EasingStyle.Linear), {Size = UDim2.new(0.55, 0, 1, 0)}):Play()
+	cRing2.Visible = true; task.wait(1.15); cHex.Visible = true; task.wait(1.15)
+
+	LoadStatus.Text = "Binding core seal..."
+	TweenService:Create(BarFill, TweenInfo.new(2.1, Enum.EasingStyle.Linear), {Size = UDim2.new(0.85, 0, 1, 0)}):Play()
+	cRing3.Visible = true; cSq.Visible = true; task.wait(1.05); cRing4.Visible = true; task.wait(1.05)
+
+	LoadStatus.Text = "Ready..."
+	TweenService:Create(BarFill, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingOut), {Size = UDim2.new(1, 0, 1, 0)}):Play()
+	task.wait(1.4)
+
+	loadingActive = false
+	HR.LoadFrame:Destroy()
+end)
+--// HAMZA RECHAT | PART 4: Hub Frame & 5 Tabs (CHAT, GLOBAL, CREDITS, SETTINGS, TITLES)
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 50, 0, 50)
+ToggleBtn.Position = UDim2.new(0, 20, 0.5, -25)
+ToggleBtn.BackgroundColor3 = HR.Theme.Bg
+ToggleBtn.Text = "HR"
+ToggleBtn.TextColor3 = HR.Theme.Primary
+ToggleBtn.Font = Enum.Font.GothamBlack
+ToggleBtn.TextSize = 18
+ToggleBtn.Active = true
+ToggleBtn.Draggable = true
+ToggleBtn.Parent = HR.ScreenGui
+HR.AddCorner(ToggleBtn, 25)
+local toggleStroke = HR.AddStroke(ToggleBtn, HR.Theme.Primary, 2)
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 520, 0, 340)
+MainFrame.Position = UDim2.new(0.5, -260, 0.5, -170)
+MainFrame.BackgroundColor3 = HR.Theme.Bg
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = HR.ScreenGui
+HR.AddCorner(MainFrame, 12)
+local mainStroke = HR.AddStroke(MainFrame, HR.Theme.Stroke, 1.5)
+
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 42)
+TopBar.BackgroundColor3 = HR.Theme.Sidebar
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+HR.AddCorner(TopBar, 12)
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, -90, 1, 0)
+TitleLabel.Position = UDim2.new(0, 15, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "⛓️ HAMZA RECHAT 🖥️"
+TitleLabel.TextColor3 = HR.Theme.Text
+TitleLabel.Font = Enum.Font.GothamBlack
+TitleLabel.TextSize = 16
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -38, 0, 6)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 70)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.new(1, 1, 1)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 14
+CloseBtn.Parent = TopBar
+HR.AddCorner(CloseBtn, 8)
+
+CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
+ToggleBtn.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
+
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 130, 1, -50)
+Sidebar.Position = UDim2.new(0, 8, 0, 46)
+Sidebar.BackgroundColor3 = HR.Theme.Sidebar
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+HR.AddCorner(Sidebar, 10)
+
+local SideList = Instance.new("UIListLayout")
+SideList.Padding = UDim.new(0, 6)
+SideList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+SideList.SortOrder = Enum.SortOrder.LayoutOrder
+SideList.Parent = Sidebar
+Instance.new("UIPadding", Sidebar).PaddingTop = UDim.new(0, 8)
+
+local ContentArea = Instance.new("Frame")
+ContentArea.Size = UDim2.new(1, -154, 1, -54)
+ContentArea.Position = UDim2.new(0, 146, 0, 48)
+ContentArea.BackgroundTransparency = 1
+ContentArea.Parent = MainFrame
+
+local TabNames = {"CHAT", "GLOBAL", "CREDITS", "SETTINGS", "TITLES"}
+local TabIcons = {CHAT = "💬 ", GLOBAL = "🌐 ", CREDITS = "⭐ ", SETTINGS = "⚙️ ", TITLES = "👑 "}
+local Pages, TabButtons = {}, {}
+
+for i, name in ipairs(TabNames) do
+	local page = Instance.new("Frame")
+	page.Name = name
+	page.Size = UDim2.new(1, 0, 1, 0)
+	page.BackgroundTransparency = 1
+	page.Visible = (i == 1)
+	page.Parent = ContentArea
+	Pages[name] = page
+
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -12, 0, 36)
+	btn.BackgroundColor3 = (i == 1) and HR.Theme.Primary or Color3.fromRGB(36, 20, 26)
+	btn.Text = TabIcons[name] .. name
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 13
+	btn.LayoutOrder = i
+	btn.Parent = Sidebar
+	HR.AddCorner(btn, 8)
+	TabButtons[name] = btn
+
+	btn.MouseButton1Click:Connect(function()
+		for tName, tPage in pairs(Pages) do
+			tPage.Visible = (tName == name)
+			TweenService:Create(TabButtons[tName], TweenInfo.new(0.2), {
+				BackgroundColor3 = (tName == name) and HR.Theme.Primary or Color3.fromRGB(36, 20, 26)
+			}):Play()
+		end
+	end)
+end
+
+HR.MainFrame, HR.ToggleBtn = MainFrame, ToggleBtn
+HR.Pages, HR.TabButtons = Pages, TabButtons
+HR.MainStroke, HR.ToggleStroke = mainStroke, toggleStroke
+--// HAMZA RECHAT | PART 5: Chat/Global Logic, Credits, Themes, Titles & Keybind
+local function BuildChatTab(parentFrame, prefixLabel)
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Size = UDim2.new(1, 0, 1, -44)
+	scroll.BackgroundColor3 = Color3.fromRGB(22, 14, 18)
+	scroll.BorderSizePixel = 0
+	scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.ScrollBarThickness = 4
+	scroll.Parent = parentFrame
+	HR.AddCorner(scroll, 8)
+	HR.AddStroke(scroll, Color3.fromRGB(75, 28, 36), 1)
+	Instance.new("UIListLayout", scroll).Padding = UDim.new(0, 5)
+
+	local inputBar = Instance.new("TextBox")
+	inputBar.Size = UDim2.new(1, -78, 0, 36)
+	inputBar.Position = UDim2.new(0, 0, 1, -36)
+	inputBar.BackgroundColor3 = Color3.fromRGB(28, 17, 22)
+	inputBar.PlaceholderText = "Type message in " .. prefixLabel .. "..."
+	inputBar.Text, inputBar.TextColor3 = "", Color3.new(1, 1, 1)
+	inputBar.Font, inputBar.TextSize = Enum.Font.Gotham, 13
+	inputBar.ClearTextOnFocus, inputBar.TextXAlignment = false, Enum.TextXAlignment.Left
+	inputBar.Parent = parentFrame
+	HR.AddCorner(inputBar, 8)
+
+	local sendBtn = Instance.new("TextButton")
+	sendBtn.Size = UDim2.new(0, 70, 0, 36)
+	sendBtn.Position = UDim2.new(1, -70, 1, -36)
+	sendBtn.BackgroundColor3 = HR.Theme.Primary
+	sendBtn.Text, sendBtn.TextColor3 = "SEND", Color3.new(1, 1, 1)
+	sendBtn.Font, sendBtn.TextSize = Enum.Font.GothamBold, 13
+	sendBtn.Parent = parentFrame
+	HR.AddCorner(sendBtn, 8)
+
+	local function AddMessage(sender, role, msg)
+		local lbl = Instance.new("TextLabel")
+		lbl.Size, lbl.AutomaticSize = UDim2.new(1, -12, 0, 0), Enum.AutomaticSize.Y
+		lbl.BackgroundTransparency, lbl.RichText, lbl.TextWrapped = 1, true, true
+		lbl.Font, lbl.TextSize = Enum.Font.Gotham, 13
+		lbl.TextXAlignment, lbl.TextColor3 = Enum.TextXAlignment.Left, Color3.new(1, 1, 1)
+		lbl.Text = string.format('<font color="#fb7185">[%s]</font> <font color="#facc15">[%s]</font> <b>%s:</b> %s', prefixLabel, role, sender, msg)
+		lbl.Parent = scroll
+		scroll.CanvasPosition = Vector2.new(0, scroll.AbsoluteCanvasSize.Y)
+	end
+
+	AddMessage("SYSTEM", "INFO", "Connected to " .. prefixLabel .. " channel.")
+
+	local function SendMsg()
+		if inputBar.Text ~= "" then
+			AddMessage(HR.LocalPlayer.Name, HR.CurrentTitle, inputBar.Text)
+			inputBar.Text = ""
+		end
+	end
+	sendBtn.MouseButton1Click:Connect(SendMsg)
+	inputBar.FocusLost:Connect(function(enter) if enter then SendMsg() end end)
+end
+
+BuildChatTab(HR.Pages["CHAT"], "SERVER")
+BuildChatTab(HR.Pages["GLOBAL"], "GLOBAL")
+
+Instance.new("UIListLayout", HR.Pages["CREDITS"]).Padding = UDim.new(0, 8)
+local function AddCreditCard(title, value, copyVal)
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, 0, 0, 46)
+	card.BackgroundColor3 = Color3.fromRGB(26, 16, 20)
+	card.Parent = HR.Pages["CREDITS"]
+	HR.AddCorner(card, 8)
+	HR.AddStroke(card, Color3.fromRGB(80, 30, 40), 1)
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size, lbl.Position = UDim2.new(1, -90, 1, 0), UDim2.new(0, 12, 0, 0)
+	lbl.BackgroundTransparency, lbl.RichText = 1, true
+	lbl.Text = string.format('<b>%s</b>\n<font color="#fda4af">%s</font>', title, value)
+	lbl.TextColor3, lbl.Font, lbl.TextSize = Color3.new(1, 1, 1), Enum.Font.Gotham, 13
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Parent = card
+
+	if copyVal then
+		local cBtn = Instance.new("TextButton")
+		cBtn.Size, cBtn.Position = UDim2.new(0, 68, 0, 28), UDim2.new(1, -78, 0.5, -14)
+		cBtn.BackgroundColor3 = HR.Theme.Primary
+		cBtn.Text, cBtn.TextColor3 = "COPY", Color3.new(1, 1, 1)
+		cBtn.Font, cBtn.TextSize = Enum.Font.GothamBold, 11
+		cBtn.Parent = card
+		HR.AddCorner(cBtn, 6)
+		cBtn.MouseButton1Click:Connect(function()
+			if setclipboard then
+				setclipboard(copyVal)
+				cBtn.Text = "COPIED!"
+				task.wait(1.2)
+				cBtn.Text = "COPY"
+			end
+		end)
+	end
+end
+
+AddCreditCard("Owner / Architect", "Hamzasaifi123321", "Hamzasaifi123321")
+AddCreditCard("GitHub", "stehreem946-cell", "https://github.com/stehreem946-cell")
+AddCreditCard("Instagram", "@Hamza_bbu_001", "Hamza_bbu_001")
+AddCreditCard("Discord", "ilovesab0096", "ilovesab0096")
+
+Instance.new("UIListLayout", HR.Pages["SETTINGS"]).Padding = UDim.new(0, 8)
+local function ApplyTheme(pColor, sColor)
+	HR.Theme.Primary, HR.Theme.Stroke = pColor, sColor
+	HR.MainStroke.Color, HR.ToggleStroke.Color, HR.ToggleBtn.TextColor3 = sColor, pColor, pColor
+	for tName, btn in pairs(HR.TabButtons) do
+		if HR.Pages[tName].Visible then btn.BackgroundColor3 = pColor end
+	end
+end
+local function AddThemeBtn(labelText, pColor, sColor)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 40)
+	btn.BackgroundColor3 = Color3.fromRGB(26, 16, 20)
+	btn.Text, btn.TextColor3 = "Theme: " .. labelText, pColor
+	btn.Font, btn.TextSize = Enum.Font.GothamBold, 13
+	btn.Parent = HR.Pages["SETTINGS"]
+	HR.AddCorner(btn, 8)
+	HR.AddStroke(btn, sColor, 1)
+	btn.MouseButton1Click:Connect(function() ApplyTheme(pColor, sColor) end)
+end
+AddThemeBtn("Blood Moon (Crimson)", Color3.fromRGB(220, 38, 38), Color3.fromRGB(155, 24, 38))
+AddThemeBtn("Gojo Domain (Purple)", Color3.fromRGB(138, 43, 226), Color3.fromRGB(110, 50, 200))
+AddThemeBtn("Cyber Cyan (Neon)", Color3.fromRGB(6, 182, 212), Color3.fromRGB(14, 116, 144))
+
+Instance.new("UIListLayout", HR.Pages["TITLES"]).Padding = UDim.new(0, 8)
+local function AddTitleOption(titleName, locked)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 40)
+	btn.BackgroundColor3 = Color3.fromRGB(26, 16, 20)
+	btn.Text = titleName .. (locked and not HR.IsOwner and "  🔒 (Owner Only)" or "  [EQUIP]")
+	btn.TextColor3 = (locked and not HR.IsOwner) and Color3.fromRGB(140, 120, 125) or Color3.new(1, 1, 1)
+	btn.Font, btn.TextSize = Enum.Font.GothamBold, 13
+	btn.Parent = HR.Pages["TITLES"]
+	HR.AddCorner(btn, 8)
+	HR.AddStroke(btn, (HR.CurrentTitle == titleName) and HR.Theme.Primary or Color3.fromRGB(80, 30, 40), 1)
+	btn.MouseButton1Click:Connect(function()
+		if locked and not HR.IsOwner then return end
+		HR.CurrentTitle = titleName
+		btn.Text = titleName .. "  ✅ EQUIPPED"
+	end)
+end
+AddTitleOption("Architect⛓️🖥️", true)
+AddTitleOption("Blood Moon 🌑", false)
+AddTitleOption("Gojo Domain ♾️", false)
+AddTitleOption("VIP Member ⭐", false)
+AddTitleOption("Member", false)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+	if not gp and input.KeyCode == Enum.KeyCode.RightShift then
+		HR.MainFrame.Visible = not HR.MainFrame.Visible
+	end
+end)
